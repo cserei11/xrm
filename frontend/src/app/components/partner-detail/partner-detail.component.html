@@ -1,0 +1,109 @@
+<div *ngIf="partner" class="mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Partner adatlapja</h2>
+    <a routerLink="/partners" class="btn btn-outline-secondary">Vissza a listához</a>
+  </div>
+  <div class="card shadow-sm mb-4 border-info">
+    <div class="card-body">
+      <h4 class="card-title text-info fw-bold">{{ partner.name }}</h4>
+      <hr>
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Adószám:</strong> {{ partner.taxNumber }}</p>
+          <p><strong>Székhely:</strong> {{ partner.headquarters }}</p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Státusz:</strong>
+            <span class="badge" [ngClass]="{'bg-success': partner.status === 'ACTIVE', 'bg-secondary': partner.status === 'INACTIVE'}">
+              {{ partner.status }}
+            </span>
+          </p>
+          <p><strong>Minősítések:</strong>
+            <span *ngFor="let q of partner.qualifications" class="badge bg-light text-dark border me-1">{{ q }}</span>
+            <span *ngIf="partner.qualifications.length === 0" class="text-muted">Nincs minősítés</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mb-3">Tevékenységek</h4>
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+      <tr>
+        <th>Tárgy</th>
+        <th>Típus</th>
+        <th>Felelős</th>
+        <th>Időtartam (perc)</th>
+        <th>Leírás</th>
+        <th class="text-center">Művelet</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let activity of activities">
+        <td class="fw-bold">{{ activity.subject }}</td>
+        <td>{{ activity.type }}</td>
+        <td>{{ activity.assigneeName }}</td>
+        <td>{{ activity.durationInMinutes }} perc</td>
+        <td>{{ activity.description || '-' }}</td>
+        <td class="text-center">
+          <button (click)="editActivity(activity)" class="btn btn-sm btn-outline-warning me-1">Módosítás</button>
+          <button (click)="deleteActivity(activity.id)" class="btn btn-sm btn-outline-danger">Törlés</button>
+        </td>
+      </tr>
+      <tr *ngIf="activities.length === 0">
+        <td colspan="6" class="text-center text-muted py-3">Nincs rögzített tevékenység ehhez a partnerhez.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card shadow-sm mb-5" *ngIf="partner.status === 'ACTIVE'">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">{{ editingActivityId ? 'Tevékenység módosítása' : 'Új tevékenység rögzítése' }}</h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="activityForm" (ngSubmit)="onSubmitActivity()">
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Tárgy *</label>
+            <input type="text" class="form-control" formControlName="subject" [ngClass]="{'is-invalid': activityForm.get('subject')?.invalid && activityForm.get('subject')?.touched}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Típus *</label>
+            <input type="text" class="form-control" formControlName="type" [ngClass]="{'is-invalid': activityForm.get('type')?.invalid && activityForm.get('type')?.touched}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Felelős neve *</label>
+            <input type="text" class="form-control" formControlName="assigneeName" [ngClass]="{'is-invalid': activityForm.get('assigneeName')?.invalid && activityForm.get('assigneeName')?.touched}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Időtartam (perc) *</label>
+            <input type="number" class="form-control" formControlName="durationInMinutes" [ngClass]="{'is-invalid': activityForm.get('durationInMinutes')?.invalid && activityForm.get('durationInMinutes')?.touched}">
+            <div class="invalid-feedback">Az időtartam legalább 1 perc kell legyen!</div>
+          </div>
+
+          <div class="col-12 mb-3">
+            <label class="form-label">Leírás (opcionális)</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+
+        </div>
+
+        <div class="text-end mt-2">
+          <button type="submit" class="btn btn-success me-2" [disabled]="activityForm.invalid">Tevékenység mentése</button>
+          <button type="button" class="btn btn-secondary me-2" *ngIf="editingActivityId" (click)="cancelEdit()">Mégsem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="alert alert-warning" *ngIf="partner.status === 'INACTIVE'">
+    <strong>Figyelem!</strong> Ez a partner INAKTÍV státuszban van, ezért új tevékenység rögzítése nem engedélyezett.
+  </div>
+</div>

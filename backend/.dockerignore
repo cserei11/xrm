@@ -1,0 +1,21 @@
+# Version Control
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea
+*.iml
+
+# Maven
+target
+.mvn
+mvnw
+mvnw.cmd
+
+# Documentation
+HELP.md
+
+# Docker
+Dockerfile
+.dockerignore

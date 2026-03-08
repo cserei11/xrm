@@ -1,0 +1,63 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">{{ isEditMode ? 'Partner módosítása' : 'Új partner rögzítése' }}</h4>
+      </div>
+
+      <div class="card-body">
+        <form [formGroup]="partnerForm" (ngSubmit)="onSubmit()">
+
+          <div class="mb-3">
+            <label class="form-label">Név *</label>
+            <input type="text" class="form-control" formControlName="name"
+                   [ngClass]="{'is-invalid': partnerForm.get('name')?.invalid && partnerForm.get('name')?.touched}">
+            <div class="invalid-feedback">A név megadása kötelező!</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Adószám *</label>
+            <input type="text" class="form-control" formControlName="taxNumber" placeholder="pl.: 12345678-1-41"
+                   [ngClass]="{'is-invalid': partnerForm.get('taxNumber')?.invalid && partnerForm.get('taxNumber')?.touched}">
+
+            <div *ngIf="partnerForm.get('taxNumber')?.hasError('required')" class="invalid-feedback">
+              Az adószám megadása kötelező!
+            </div>
+            <div *ngIf="partnerForm.get('taxNumber')?.hasError('pattern')" class="invalid-feedback">
+              Helytelen formátum! A helyes formátum: XXXXXXXX-Y-ZZ (pl.: 12345678-1-41).
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Székhely *</label>
+            <input type="text" class="form-control" formControlName="headquarters"
+                   [ngClass]="{'is-invalid': partnerForm.get('headquarters')?.invalid && partnerForm.get('headquarters')?.touched}">
+            <div class="invalid-feedback">A székhely megadása kötelező!</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Státusz *</label>
+            <select class="form-select" formControlName="status">
+              <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label d-block">Minősítések (több is választható)</label>
+            <div class="form-check form-check-inline" *ngFor="let qual of availableQualifications">
+              <input class="form-check-input" type="checkbox" [value]="qual"
+                     [checked]="isChecked(qual)" (change)="onCheckboxChange($event)">
+              <label class="form-check-label">{{ qual }}</label>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-secondary" routerLink="/partners">Mégsem</button>
+            <button type="submit" class="btn btn-success" [disabled]="partnerForm.invalid">Mentés</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

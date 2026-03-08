@@ -1,0 +1,55 @@
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+  <h2>Partnerek listája</h2>
+  <a routerLink="/partners/new" class="btn btn-primary">Új partner rögzítése</a>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-4">
+    <label for="filter" class="form-label">Szűrés minősítés alapján:</label>
+    <select id="filter" class="form-select" [(ngModel)]="selectedQualification" (change)="filterPartners()">
+      <option value="">-- Összes partner --</option>
+      <option *ngFor="let qual of qualifications" [value]="qual">{{ qual }}</option>
+    </select>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+    <tr>
+      <th>Név</th>
+      <th>Adószám</th>
+      <th>Székhely</th>
+      <th>Státusz</th>
+      <th>Minősítések</th>
+      <th>Műveletek</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let partner of filteredPartners">
+      <td class="fw-bold">{{ partner.name }}</td>
+      <td>{{ partner.taxNumber }}</td>
+      <td>{{ partner.headquarters }}</td>
+      <td>
+          <span class="badge" [ngClass]="{'bg-success': partner.status === 'ACTIVE', 'bg-secondary': partner.status === 'INACTIVE'}">
+            {{ partner.status }}
+          </span>
+      </td>
+      <td>
+        <span *ngFor="let q of partner.qualifications" class="badge bg-info text-dark me-1">{{ q }}</span>
+      </td>
+      <td>
+        <a [routerLink]="['/partners', partner.id]" class="btn btn-sm btn-outline-info me-1">Részletek</a>
+        <a [routerLink]="['/partners/edit', partner.id]" class="btn btn-sm btn-outline-warning me-1">Módosítás</a>
+        <button (click)="deletePartner(partner.id)" class="btn btn-sm btn-outline-danger">Törlés</button>
+      </td>
+    </tr>
+
+    <tr *ngIf="filteredPartners.length === 0">
+      <td colspan="6" class="text-center py-4 text-muted">
+        Nincs megjeleníthető partner az adatbázisban.
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
